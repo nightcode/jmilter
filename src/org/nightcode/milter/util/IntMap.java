@@ -32,7 +32,7 @@ public final class IntMap<E> {
       keys = new int[length];
       @SuppressWarnings("unchecked")
       E[] castValues = (E[]) new Object[length];
-      this.values = castValues;
+      values = castValues;
     }
   }
 
@@ -40,7 +40,7 @@ public final class IntMap<E> {
   private static final int MAX_SHIFT = 29;
   private static final int THRESHOLD = (int) (1L << 31);
 
-  private volatile Core<E> core = new Core<E>(MAX_SHIFT);
+  private volatile Core<E> core = new Core<>(MAX_SHIFT);
   private volatile int size;
 
   /**

@@ -46,7 +46,7 @@ public class OptnegHandlerTest {
         .protocolSteps(ProtocolSteps.DEF_PROTOCOL_STEPS);
 
     try (MilterSessionFactoryImpl<LocalAddress> factory = (MilterSessionFactoryImpl<LocalAddress>) builder.create()) {
-        MilterSessionFactoryImpl<LocalAddress>.OptnegHandler handler = factory.createOptnegHandler();
+      MilterSessionFactoryImpl<LocalAddress>.OptnegHandler handler = factory.createOptnegHandler();
 
       EmbeddedChannel channel = new EmbeddedChannel(handler);
 
