@@ -15,9 +15,10 @@
 package org.nightcode.milter.client;
 
 import java.io.Closeable;
+import java.net.SocketAddress;
 import java.util.concurrent.CompletableFuture;
 
-public interface MilterSessionFactory extends Closeable {
+public interface MilterSessionFactory<A extends SocketAddress> extends Closeable {
 
   @Override void close();
 

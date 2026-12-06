@@ -43,7 +43,7 @@ import static java.lang.String.format;
 import static org.nightcode.milter.CommandCode.SMFIC_OPTNEG;
 import static org.nightcode.milter.client.MilterPacketFactory.createOptneg;
 
-class MilterSessionFactoryImpl<A extends SocketAddress> implements MilterSessionFactory {
+class MilterSessionFactoryImpl<A extends SocketAddress> implements MilterSessionFactory<A> {
 
   final class OptnegHandler extends ChannelDuplexHandler {
     private static final int PROTOCOL_MIN_VERSION = 2;

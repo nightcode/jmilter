@@ -70,11 +70,9 @@ public class MilterGatewayManagerTest {
       }
     };
 
-    MilterGatewayManager<LocalAddress> gatewayManager;
     try (MilterGatewayManager<LocalAddress> manager = new MilterGatewayManager<>(new LocalServerFactory(), milterHandler)) {
-      gatewayManager = manager;
-      gatewayManager.bind().get(500, TimeUnit.MILLISECONDS);
-      Assert.assertEquals(MilterGatewayManager.RUNNING, gatewayManager.getState());
+      manager.bind().get(500, TimeUnit.MILLISECONDS);
+      Assert.assertEquals(MilterGatewayManager.RUNNING, manager.getState());
 
       ConnectionFactory<LocalAddress> connectionFactory = new LocalConnectionFactory();
 
@@ -84,7 +82,7 @@ public class MilterGatewayManagerTest {
           .actions(Actions.DEF_ACTIONS)
           .protocolSteps(ProtocolSteps.DEF_PROTOCOL_STEPS);
 
-      try (MilterSessionFactory factory = builder.create()) {
+      try (MilterSessionFactory<LocalAddress> factory = builder.create()) {
         List<String> envfrom = new ArrayList<>();
         envfrom.add("<support@example.org>");
 

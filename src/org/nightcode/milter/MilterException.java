@@ -16,6 +16,8 @@ package org.nightcode.milter;
 
 public class MilterException extends Exception {
 
+  private static final long serialVersionUID = 1L;
+
   public MilterException(String message) {
     super(message);
   }
