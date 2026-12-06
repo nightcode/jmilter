@@ -57,6 +57,9 @@ public abstract class AbstractMilterHandler implements MilterHandler {
     this.messageModificationService = messageModificationService;
   }
 
+  /**
+   * @throws MilterException for subclasses
+   */
   @Override public void abort(MilterContext context, @Nullable MilterPacket packet) throws MilterException {
     // do nothing
   }

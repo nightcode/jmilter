@@ -20,17 +20,19 @@ package org.nightcode.milter.util;
  */
 public final class IntMap<E> {
 
-  private static class Core {
+  private static class Core<E> {
     final int shift;
     final int length;
     final int[] keys;
-    final Object[] values;
+    final E[] values;
 
     Core(int shift) {
       this.shift = shift;
       length = 1 << (32 - shift);
       keys = new int[length];
-      values = new Object[length];
+      @SuppressWarnings("unchecked")
+      E[] castValues = (E[]) new Object[length];
+      this.values = castValues;
     }
   }
 
@@ -38,7 +40,7 @@ public final class IntMap<E> {
   private static final int MAX_SHIFT = 29;
   private static final int THRESHOLD = (int) (1L << 31);
 
-  private volatile Core core = new Core(MAX_SHIFT);
+  private volatile Core<E> core = new Core<E>(MAX_SHIFT);
   private volatile int size;
 
   /**
@@ -49,7 +51,7 @@ public final class IntMap<E> {
    */
   public void clear() {
     size = 0;
-    core = new Core(MAX_SHIFT);
+    core = new Core<E>(MAX_SHIFT);
   }
 
   /**
@@ -61,7 +63,7 @@ public final class IntMap<E> {
    *         {@code null} if this map contains no mapping for the key
    */
   public E get(int key) {
-    Core c = core;
+    Core<E> c = core;
     int i = (key * MAGIC) >>> c.shift;
     int k;
     while (key != (k = c.keys[i])) {
@@ -73,7 +75,7 @@ public final class IntMap<E> {
       }
       i--;
     }
-    return (E) c.values[i];
+    return c.values[i];
   }
 
   /**
@@ -94,7 +96,7 @@ public final class IntMap<E> {
     }
   }
 
-  private boolean putInternal(Core core, int key, E value) {
+  private boolean putInternal(Core<E> core, int key, E value) {
     int i = (key * MAGIC) >>> core.shift;
     int k;
     while (key != (k = core.keys[i])) {
@@ -113,11 +115,11 @@ public final class IntMap<E> {
   }
 
   private void rehash() {
-    Core oldCore = core;
-    Core newCore = new Core(oldCore.shift - 1);
+    Core<E> oldCore = core;
+    Core<E> newCore = new Core<E>(oldCore.shift - 1);
     for (int i = 0; i < oldCore.length; i++) {
       if (oldCore.keys[i] != 0) {
-        putInternal(newCore, oldCore.keys[i], (E) oldCore.values[i]);
+        putInternal(newCore, oldCore.keys[i], oldCore.values[i]);
       }
     }
     core = newCore;

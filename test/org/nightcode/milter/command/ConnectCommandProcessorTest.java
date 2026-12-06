@@ -15,7 +15,6 @@
 package org.nightcode.milter.command;
 
 import java.net.InetSocketAddress;
-import java.net.UnknownHostException;
 
 import org.nightcode.milter.MilterContext;
 import org.nightcode.milter.MilterException;
@@ -30,7 +29,7 @@ import static org.nightcode.milter.CommandCode.SMFIC_CONNECT;
 
 public class ConnectCommandProcessorTest extends AbstractCommandProcessorTest {
 
-  @Test public void testSubmit() throws UnknownHostException, MilterException {
+  @Test public void testSubmit() throws MilterException {
     InetSocketAddress actualAddress = new InetSocketAddress("144.229.210.94", 62293);
     MilterPacket packet = new MilterPacket(SMFIC_CONNECT
         , HEX.toByteArray("5b3134342e3232392e3231302e39345d0034f3553134342e3232392e3231302e393400"));

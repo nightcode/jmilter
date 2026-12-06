@@ -22,6 +22,7 @@ import org.junit.Test;
 public class ThrowablesTest {
 
   static class StackTraceException extends Exception {
+    private static final long serialVersionUID = 1L;
     StackTraceException(String message) {
       super(message);
     }

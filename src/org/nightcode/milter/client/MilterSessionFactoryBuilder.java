@@ -33,12 +33,12 @@ public class MilterSessionFactoryBuilder<A extends SocketAddress> {
 
   private int bitMask = 0x00;
 
-  public MilterSessionFactory create() {
+  public MilterSessionFactory<A> create() {
     requireValue(0x01, "ConnectionFactory");
     requireValue(0x01 << 1, "ProtocolVersion");
     requireValue(0x01 << 2, "Actions");
     requireValue(0x01 << 3, "ProtocolSteps");
-    return new MilterSessionFactoryImpl<>(this);
+    return new MilterSessionFactoryImpl<A>(this);
   }
 
   public MilterSessionFactoryBuilder<A> actions(Actions val) {

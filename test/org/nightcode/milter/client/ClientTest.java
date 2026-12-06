@@ -75,7 +75,7 @@ public class ClientTest {
           .actions(Actions.DEF_ACTIONS)
           .protocolSteps(protocolSteps);
 
-      try (MilterSessionFactory factory = builder.create()) {
+      try (MilterSessionFactory<LocalAddress> factory = builder.create()) {
 
         Macros connectionMacros = Macros.builder()
             .add("j", "mx.example.org")
