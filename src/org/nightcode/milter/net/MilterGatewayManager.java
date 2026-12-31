@@ -108,9 +108,15 @@ public class MilterGatewayManager<A extends SocketAddress> implements ChannelFut
     ChannelFuture tmpChannelFuture = channelFuture;
     if (tmpChannelFuture != null) {
       tmpChannelFuture.channel().closeFuture().removeListener(this);
-      tmpChannelFuture.channel().close();
+      // wait for the unbind so that another server can bind the address while the handler drains
+      tmpChannelFuture.channel().close().awaitUninterruptibly();
     }
     channelFuture = null;
+    try {
+      milterHandler.drain();
+    } catch (RuntimeException ex) {
+      Log.warn().log(getClass(), "milter handler threw while draining", ex);
+    }
     ExecutorUtils.shutdown(executor);
     serverBootstrap.config().group().shutdownGracefully();
     serverBootstrap.config().childGroup().shutdownGracefully();
