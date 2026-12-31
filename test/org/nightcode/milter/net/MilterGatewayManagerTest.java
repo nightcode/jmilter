@@ -24,6 +24,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import io.netty.channel.local.LocalAddress;
 import org.nightcode.milter.AbstractMilterHandler;
@@ -34,6 +37,7 @@ import org.nightcode.milter.MilterOptions;
 import org.nightcode.milter.ProtocolSteps;
 import org.nightcode.milter.client.ConnectionFactory;
 import org.nightcode.milter.client.LocalConnectionFactory;
+import org.nightcode.milter.client.MilterSession;
 import org.nightcode.milter.client.MilterSessionFactory;
 import org.nightcode.milter.client.MilterSessionFactoryBuilder;
 import org.nightcode.milter.util.NetUtils;
@@ -122,6 +126,64 @@ public class MilterGatewayManagerTest {
             .get(500, TimeUnit.MILLISECONDS);
       }
     }
+  }
+
+  /**
+   * close() unbinds first and calls drain() while the open sessions are still being served, so a handler can finish
+   * what it has in flight.
+   */
+  @Test public void testCloseDrainsAfterUnbindBeforeClosingSessions() throws Exception {
+    AtomicReference<MilterSession> openSession = new AtomicReference<>();
+    AtomicInteger drainCount = new AtomicInteger();
+    AtomicBoolean newSessionRefused = new AtomicBoolean();
+    AtomicBoolean openSessionServed = new AtomicBoolean();
+    AtomicReference<MilterSessionFactory> factoryRef = new AtomicReference<>();
+
+    MilterHandler milterHandler = new AbstractMilterHandler(Actions.DEF_ACTIONS, ProtocolSteps.DEF_PROTOCOL_STEPS) {
+      @Override public void quit(MilterContext context) {
+        // do nothing
+      }
+
+      @Override public void drain() {
+        drainCount.incrementAndGet();
+        try {
+          factoryRef.get().createSession().get(500, TimeUnit.MILLISECONDS);
+        } catch (Exception ex) {
+          // the listener is gone
+          newSessionRefused.set(true);
+        }
+        try {
+          openSession.get().helo("mail.example.org").get(500, TimeUnit.MILLISECONDS);
+          openSessionServed.set(true);
+        } catch (Exception ex) {
+          // the session was closed already
+        }
+      }
+    };
+
+    MilterSessionFactoryBuilder<LocalAddress> builder = MilterSessionFactoryBuilder.<LocalAddress>builder()
+        .factory(new LocalConnectionFactory())
+        .protocolVersion(6)
+        .actions(Actions.DEF_ACTIONS)
+        .protocolSteps(ProtocolSteps.DEF_PROTOCOL_STEPS);
+    try (MilterSessionFactory factory = builder.create()) {
+      factoryRef.set(factory);
+      MilterGatewayManager<LocalAddress> manager = new MilterGatewayManager<>(new LocalServerFactory(), milterHandler);
+      manager.bind().get(500, TimeUnit.MILLISECONDS);
+
+      MilterSession session = factory.createSession().get(500, TimeUnit.MILLISECONDS);
+      session.connect("[144.229.210.94]", SMFIA_INET, 62293, "144.229.210.94").get(500, TimeUnit.MILLISECONDS);
+      openSession.set(session);
+
+      manager.close();
+      Assert.assertEquals(MilterGatewayManager.CLOSED, manager.getState());
+      // a second close() does nothing
+      manager.close();
+    }
+
+    Assert.assertEquals(1, drainCount.get());
+    Assert.assertTrue("a new session could still connect while draining", newSessionRefused.get());
+    Assert.assertTrue("the open session was not served while draining", openSessionServed.get());
   }
 
   @Test public void testFailStopMode() throws Exception {

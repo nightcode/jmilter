@@ -16,6 +16,7 @@ package org.nightcode.milter;
 
 import org.jetbrains.annotations.Nullable;
 import org.nightcode.milter.codec.MilterPacket;
+import org.nightcode.milter.net.MilterGatewayManager;
 import org.nightcode.milter.net.MilterPacketSender;
 
 public interface MilterHandler extends MilterCommands {
@@ -25,4 +26,14 @@ public interface MilterHandler extends MilterCommands {
   void closeSession(MilterContext context);
 
   MilterContext createContext(MilterPacketSender sender);
+
+  /**
+   * Called by {@link MilterGatewayManager#close()} after the listening socket has been closed but before the open
+   * sessions are. A handler which replies from its own threads can use this to finish the messages it has in flight
+   * while their sessions are still open, while another server can already bind the address. It should return in a
+   * bounded time since close() waits for it. The default implementation is a no-op.
+   */
+  default void drain() {
+    // nothing to finish so no-op
+  }
 }
